@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { Eye, EyeOff, Copy, ChevronDown, Sun, Moon, Trash2, RotateCw } from 'lucide-react'
 import { toast } from 'sonner'
+import { generatePasswordString, purgeLegacyHistory } from '@/lib/password'
 
 export default function PasswordGenerator() {
   const [isHydrated, setIsHydrated] = useState(false)
@@ -27,10 +28,8 @@ export default function PasswordGenerator() {
       setPreferences(JSON.parse(savedPreferences))
     }
 
-    const savedHistory = localStorage.getItem('passwordGenHistory')
-    if (savedHistory) {
-      setPasswordHistory(JSON.parse(savedHistory))
-    }
+    // Riwayat tidak lagi disimpan; hapus sisa riwayat dari versi lama.
+    purgeLegacyHistory(localStorage)
 
     const savedTheme = localStorage.getItem('theme') || 'light'
     setIsDarkMode(savedTheme === 'dark')
@@ -53,35 +52,13 @@ export default function PasswordGenerator() {
 
   // Generate password
   const generatePassword = () => {
-    const characterSets = {
-      uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-      lowercase: 'abcdefghijklmnopqrstuvwxyz',
-      numbers: '0123456789',
-      special: '!@#$%^&*()_+-=[]{}|;:,.<>?',
-    }
-
-    let availableChars = ''
-    if (preferences.includeUppercase) availableChars += characterSets.uppercase
-    if (preferences.includeLowercase) availableChars += characterSets.lowercase
-    if (preferences.includeNumbers) availableChars += characterSets.numbers
-    if (preferences.includeSpecial) availableChars += characterSets.special
-
-    if (availableChars.length === 0) {
-      availableChars = characterSets.lowercase
-    }
-
-    let password = ''
-    for (let i = 0; i < preferences.length; i++) {
-      password += availableChars.charAt(Math.floor(Math.random() * availableChars.length))
-    }
+    const password = generatePasswordString(preferences.length, preferences)
 
     setCurrentPassword(password)
 
     // Add to history (max 5)
     setPasswordHistory((prev) => {
-      const updated = [password, ...prev].slice(0, 5)
-      localStorage.setItem('passwordGenHistory', JSON.stringify(updated))
-      return updated
+      return [password, ...prev].slice(0, 5)
     })
   }
 
@@ -128,7 +105,6 @@ export default function PasswordGenerator() {
   // Clear history
   const clearHistory = () => {
     setPasswordHistory([])
-    localStorage.removeItem('passwordGenHistory')
     toast.success('Riwayat terhapus', { duration: 1500 })
   }
 
