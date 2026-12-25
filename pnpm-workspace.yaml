@@ -2,6 +2,7 @@
 # Override di bawah menaikkan dependensi transitif ke versi yang sudah ditambal
 # supaya alert Dependabot tertutup tanpa mengubah API paket (tetap di major yang sama).
 overrides:
+  semver@7: ^7.8.6
   baseline-browser-mapping: ^2.11.0
   browserslist: ^4.28.7
   lodash: ^4.18.1
