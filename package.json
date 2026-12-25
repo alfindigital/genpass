@@ -2,6 +2,7 @@
   "name": "my-project",
   "version": "0.1.0",
   "private": false,
+  "packageManager": "pnpm@12.30.1",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",
